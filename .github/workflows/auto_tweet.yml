@@ -46,10 +46,13 @@ jobs:
         run: python bot.py
 
       - name: Rotate X_REFRESH_TOKEN secret
-        if: ${{ env.NEW_X_REFRESH_TOKEN != '' && secrets.GH_PAT != '' }}
+        if: env.NEW_X_REFRESH_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: gh secret set X_REFRESH_TOKEN --repo "${{ github.repository }}" --body "$NEW_X_REFRESH_TOKEN"
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh secret set X_REFRESH_TOKEN --repo "${{ github.repository }}" --body "$NEW_X_REFRESH_TOKEN"
+          fi
 
       - name: Save tweet history
         run: |
