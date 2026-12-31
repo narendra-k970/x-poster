@@ -1,0 +1,62 @@
+name: X Auto Poster (24h Smart Schedule - 89/day)
+
+on:
+  schedule:
+    # 1. Night (11:00 PM - 5:00 AM IST): 1 tweet/hour = 7 tweets
+    - cron: "30 17-23 * * *"
+
+    # 2. Morning & Afternoon (6:00 AM - 3:45 PM IST): 4 tweets/hour (every 15m) = 40 tweets
+    - cron: "30,45 0 * * *"
+    - cron: "0,15,30,45 1-9 * * *"
+    - cron: "0,15 10 * * *"
+
+    # 3. Peak Evening (4:00 PM - 10:50 PM IST): 6 tweets/hour (every 10m) = 42 tweets
+    - cron: "30,40,50 10 * * *"
+    - cron: "0,10,20,30,40,50 11-16 * * *"
+    - cron: "0,10,20 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  post-tweet:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate and post tweet
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: python bot.py
+
+      - name: Rotate X_REFRESH_TOKEN secret
+        if: ${{ env.NEW_X_REFRESH_TOKEN != '' && secrets.GH_PAT != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: gh secret set X_REFRESH_TOKEN --repo "${{ github.repository }}" --body "$NEW_X_REFRESH_TOKEN"
+
+      - name: Save tweet history
+        run: |
+          if [ -n "$(git status --porcelain history.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add history.json
+            git commit -m "chore: update tweet history [skip ci]"
+            git push
+          fi

@@ -1,0 +1,112 @@
+{
+  "language": "Write the ENTIRE tweet in natural everyday Hindi (Devanagari script). Use simple, spoken Hindi words (like चुनाव, मतदाता, पार्टी, गठबंधन, सरकार, विपक्ष, वोट, सीट, पलटवार, माहौल). Do NOT stuff unnecessary English words — only basic acronyms like UP, SP, BJP, PDA, EC, X are okay if natural.",
+  "political_lean": "Keep a subtle, natural, citizen-first perspective. Only mention Akhilesh Yadav, SP, or PDA when the news itself is about them — NEVER force them into unrelated news like law & order, festivals, or other states.",
+  "tone": "sharp, focused, analytical, like an active Indian X user sharing a clear 3-4 line take on ONE single issue",
+  "min_chars": 180,
+  "max_chars": 400,
+  "max_hashtags": 1,
+  "include_links": false,
+  "use_live_news": true,
+  "news_queries": [
+    {
+      "label": "BJP vs SP & Opposition Palatwar",
+      "query": "अखिलेश यादव पलटवार OR भाजपा सपा बयान OR विपक्ष पलटवार यूपी when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 4
+    },
+    {
+      "label": "Akhilesh Yadav & Samajwadi Party",
+      "query": "अखिलेश यादव OR समाजवादी पार्टी OR सपा नेता बयान when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 3
+    },
+    {
+      "label": "UP Elections, Alliances & Youth/Farmers",
+      "query": "यूपी चुनाव OR यूपी गठबंधन OR यूपी भर्ती किसान बेरोजगारी when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 3
+    },
+    {
+      "label": "Other State Elections & Party Switching (Punjab etc.)",
+      "query": "पंजाब राजनीति चुनाव OR किस पार्टी में शामिल OR विधानसभा चुनाव दल बदल when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 3
+    },
+    {
+      "label": "National Politics, Parliament & Bills",
+      "query": "राष्ट्रीय राजनीति विपक्ष OR संसद बिल वोटिंग OR इंडिया गठबंधन when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "Rajeev Ranjan Mahaul Kya Hai & Ground Shows",
+      "query": "राजीव रंजन माहौल क्या है OR माहौल क्या है यूपी चुनाव when:2d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "Political Podcasts & Interviews",
+      "query": "राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब OR नेता वायरल इंटरव्यू when:2d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "Jayanti, Punyatithi, Freedom Fighters & Festivals",
+      "query": "जयंती आज OR पुण्यतिथि आज OR स्वतंत्रता सेनानी OR त्योहार शुभकामनाएं भारत when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "X (Twitter) & Social Media Trends India",
+      "query": "ट्विटर ट्रेंड भारत OR सोशल मीडिया वायरल चर्चा भारत राजनीति when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "PDA, Reservation & Election Commission",
+      "query": "पीडीए राजनीति आरक्षण OR चुनाव आयोग मतदाता सूची विवाद when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
+    },
+    {
+      "label": "India & State Politics (English Feeds)",
+      "query": "Uttar Pradesh politics OR Punjab election OR India opposition reply BJP OR Akhilesh Yadav when:1d",
+      "hl": "en-IN",
+      "gl": "IN",
+      "ceid": "IN:en",
+      "weight": 2
+    }
+  ],
+  "topics": [
+    "BJP vs SP / opposition counter-attack (palatwar) on today's political statements",
+    "All-India election states (Punjab, UP, etc.): party switching, alliances, and ground mood",
+    "Today's leader Jayanti, Punyatithi, freedom fighter tribute, or Indian festival",
+    "Political podcast/interview Q&A or Rajeev Ranjan's Mahaul Kya Hai ground public reaction",
+    "What is trending on X (Twitter) and social media in India today"
+  ],
+  "styles": [
+    "3-4 line focused take on ONE single news event, palatwar, or leader statement and what it means on the ground",
+    "3-4 line analysis of ONE party's current stand/vote or party-switching vs its past record",
+    "3-4 line respectful tribute or reflection on today's Jayanti/Punyatithi/festival or viral podcast/ground-show moment"
+  ]
+}
