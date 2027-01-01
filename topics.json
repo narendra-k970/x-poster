@@ -89,14 +89,6 @@
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
-    },
-    {
-      "label": "Jayanti, Punyatithi & Great Personalities",
-      "query": "जयंती नमन आज OR पुण्यतिथि श्रद्धांजलि आज OR स्वतंत्रता सेनानी नमन when:1d",
-      "hl": "hi",
-      "gl": "IN",
-      "ceid": "IN:hi",
-      "weight": 1
     }
   ],
   "topics": [
