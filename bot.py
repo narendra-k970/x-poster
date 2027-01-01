@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import json
 from pathlib import Path
 import random
@@ -95,12 +96,29 @@ STOPWORDS = {
 }
 
 
+BILINGUAL_ALIASES = {
+    "delimitation": "परिसीमन",
+    "commission": "आयोग",
+    "congress": "कांग्रेस",
+    "akhilesh": "अखिलेश",
+    "samajwadi": "समाजवादी",
+    "election": "चुनाव",
+    "alliance": "गठबंधन",
+    "punjab": "पंजाब",
+    "kashmir": "कश्मीर",
+    "parliament": "संसद",
+    "masood": "मसूद",
+    "naseeruddin": "नसीरुद्दीन",
+}
+
+
 def extract_keywords(text: str) -> set[str]:
     """Extract meaningful Hindi/English keywords for story-level deduplication."""
     # Strip trailing " - News Source" from Google News RSS titles
     core = re.sub(r"\s+-\s+[^-]+$", "", text).lower()
     tokens = re.findall(r"[\w\u0900-\u097F]{3,}", core)
-    return {t for t in tokens if t not in STOPWORDS}
+    normalized = {BILINGUAL_ALIASES.get(t, t) for t in tokens}
+    return {t for t in normalized if t not in STOPWORDS}
 
 
 def is_similar_to_recent(headline: str, recent_keyword_sets: list[set[str]]) -> bool:
@@ -112,9 +130,23 @@ def is_similar_to_recent(headline: str, recent_keyword_sets: list[set[str]]) -> 
         if not prev_kw:
             continue
         overlap = len(kw & prev_kw)
-        if overlap >= 3 or (len(kw) > 0 and overlap / len(kw) >= 0.4):
+        if overlap >= 2 or (len(kw) > 0 and overlap / len(kw) >= 0.30):
             return True
     return False
+
+
+def is_fresh_pub_date(pub_date_str: str, max_age_hours: int = 18) -> bool:
+    """Return True if RSS item was published within the last max_age_hours."""
+    if not pub_date_str:
+        return True
+    try:
+        dt = parsedate_to_datetime(pub_date_str)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age = datetime.now(timezone.utc) - dt.astimezone(timezone.utc)
+        return age <= timedelta(hours=max_age_hours)
+    except Exception:
+        return True
 
 
 def fetch_todays_news(
@@ -179,10 +211,16 @@ def fetch_todays_news(
 
         items = root.findall("./channel/item")
         fresh_items: list[dict[str, str]] = []
+        ht_ns = "{https://trends.google.com/trending/rss}"
         for item in items[:30]:
             title = (item.findtext("title") or "").strip()
+            trend_news = (item.findtext(f"{ht_ns}news_item/{ht_ns}news_item_title") or "").strip()
+            if trend_news and trend_news not in title:
+                title = f"{title}: {trend_news}"
             pub_date = (item.findtext("pubDate") or "").strip()
             if not title or title in recent_headlines:
+                continue
+            if not is_fresh_pub_date(pub_date, max_age_hours=18):
                 continue
             if is_similar_to_recent(title, recent_keyword_sets):
                 continue
@@ -300,7 +338,8 @@ def generate_tweet(
         f"{news_block}"
         f"Rules:\n"
         f"- Focus strictly on ONE single topic or angle — NEVER repeat a story already covered in recent posts below.\n"
-        f"- NEVER write like a news anchor or bulletin summary (do NOT start with 'X में Y को लेकर...'). Start with a punchy human reaction, bold observation, or direct question that stops scrolling.\n"
+        f"- Sound 100% HUMAN: write like a real person typing their genuine reaction on their phone — NEVER use robotic AI Hindi cliches like 'सवाल यह उठता है', 'जनता सब देख रही है', 'आखिरकार लोकतंत्र में', 'यह समय की मांग है'.\n"
+        f"- NEVER write like a news anchor or bulletin summary (do NOT start with 'X में Y को लेकर...'). Start straight with your personal view, sharp observation, or a real question.\n"
         f"- NEVER write anything negative, critical, or mocking against Samajwadi Party (SP) or Akhilesh Yadav. If a rival leader criticizes SP, counter it logically from a pro-SP/pro-public angle — never validate the attack.\n"
         f"- NEVER force 'Akhilesh Yadav', 'SP', or 'PDA' into unrelated news (like administration, festivals, or other states).\n"
         f"- STRICT DATE RULE: Today's date is {today_str}. NEVER wish or mention Independence Day, Republic Day, or any festival unless {today_str} actually IS that exact day.\n"
@@ -496,7 +535,7 @@ def run_once(
         topic_override=topic_override,
     )
 
-    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Topic: {chosen_topic}")
+    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] [bot-v2] Topic: {chosen_topic}")
     if headline_title:
         print(f"News Source Headline: {headline_title}")
     print(f"Tweet ({len(tweet_text)} chars):\n{tweet_text}\n")
