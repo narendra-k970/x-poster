@@ -1,6 +1,6 @@
 {
-  "language": "Write the ENTIRE tweet in natural, conversational everyday Hindi (Devanagari script). Use simple, punchy spoken Hindi words — NOT formal newspaper Hindi and NOT stuffed with English words. Only basic acronyms like UP, SP, BJP, PDA, EC, X are okay.",
-  "political_lean": "Pro-public, pro-youth, and supportive of Samajwadi Party (SP) and Akhilesh Yadav — NEVER criticize, mock, or validate rival attacks against SP/Akhilesh. Only mention SP/Akhilesh/PDA when the news is actually about them; otherwise talk naturally about the real issue.",
+  "language": "Write the ENTIRE tweet in natural, conversational everyday Hindi (Devanagari script). Use simple, punchy spoken Hindi words — NOT formal newspaper Hindi and NOT stuffed with English words. Only basic acronyms like UP, SP, BJP, PDA, EC, ISRO, X are okay.",
+  "political_lean": "Pro-public, pro-youth, and supportive of Samajwadi Party (SP) and Akhilesh Yadav — NEVER criticize, mock, or validate rival attacks against SP/Akhilesh. Only mention SP/Akhilesh/PDA when the news is actually about them; otherwise talk naturally about the real issue (trending India news, world news, tech, common man, tributes).",
   "tone": "human, punchy, relatable, conversational — like a real person tweeting their honest thought to spark replies, NEVER like a news channel or newspaper summary",
   "min_chars": 150,
   "max_chars": 270,
@@ -8,6 +8,16 @@
   "include_links": false,
   "use_live_news": true,
   "news_queries": [
+    {
+      "label": "India Top Trending News (Live)",
+      "rss_url": "https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi",
+      "weight": 3
+    },
+    {
+      "label": "Google Trends India (Live)",
+      "rss_url": "https://trends.google.com/trending/rss?geo=IN",
+      "weight": 2
+    },
     {
       "label": "BJP vs SP & Opposition Palatwar",
       "query": "अखिलेश यादव पलटवार OR भाजपा सपा बयान OR विपक्ष पलटवार यूपी when:1d",
@@ -25,31 +35,23 @@
       "weight": 3
     },
     {
-      "label": "UP Elections, Alliances & Youth/Farmers",
+      "label": "UP Elections, Youth & Farmers",
       "query": "यूपी चुनाव OR यूपी गठबंधन OR यूपी भर्ती किसान बेरोजगारी महंगाई when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 3
+      "weight": 2
     },
     {
-      "label": "UP Local & Governance Issues",
-      "query": "लखनऊ खबर राजनीति OR यूपी बिजली पानी सड़क शिक्षा स्वास्थ्य when:1d",
+      "label": "All-India State Elections & Party Switching",
+      "query": "विधानसभा चुनाव भारत OR किस पार्टी में शामिल OR दल बदल राजनीति भारत when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
     },
     {
-      "label": "Other State Elections & Party Switching",
-      "query": "पंजाब राजनीति चुनाव OR बिहार महाराष्ट्र बंगाल राजनीति दल बदल when:1d",
-      "hl": "hi",
-      "gl": "IN",
-      "ceid": "IN:hi",
-      "weight": 2
-    },
-    {
-      "label": "National Politics, Parliament & Bills",
+      "label": "National Politics, Parliament & Supreme Court",
       "query": "संसद बहस बिल OR लोकसभा विपक्ष सरकार OR सुप्रीम कोर्ट फैसला भारत when:1d",
       "hl": "hi",
       "gl": "IN",
@@ -57,20 +59,28 @@
       "weight": 2
     },
     {
-      "label": "Rajeev Ranjan Mahaul Kya Hai & Ground Shows",
-      "query": "राजीव रंजन माहौल क्या है OR जनता का मूड चुनाव ग्राउंड रिपोर्ट when:2d",
+      "label": "World News & Global Affairs",
+      "query": "दुनिया बड़ी खबर आज OR अंतरराष्ट्रीय खबर हिंदी OR वैश्विक घटना भारत when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
     },
     {
-      "label": "Political Podcasts & Viral Interviews",
-      "query": "राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब OR वायरल इंटरव्यू भारत when:2d",
+      "label": "India Tech, Space, Railways & Common Man",
+      "query": "इसरो OR भारतीय रेलवे OR महंगाई बेरोजगारी भारत OR साइबर फ्रॉड अलर्ट when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
+    },
+    {
+      "label": "Rajeev Ranjan Mahaul Kya Hai & Podcasts",
+      "query": "राजीव रंजन माहौल क्या है OR राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब when:2d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 1
     },
     {
       "label": "X (Twitter) & Social Media Trends India",
@@ -81,23 +91,23 @@
       "weight": 2
     },
     {
-      "label": "Economy, Youth Jobs & Common Man Issues",
-      "query": "बेरोजगारी युवा भारत OR महंगाई आम आदमी OR रेलवे परीक्षा भर्ती when:1d",
+      "label": "Jayanti, Punyatithi & Great Personalities",
+      "query": "जयंती नमन आज OR पुण्यतिथि श्रद्धांजलि आज OR स्वतंत्रता सेनानी नमन when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 2
+      "weight": 1
     }
   ],
   "topics": [
-    "Common man issues: jobs, inflation, youth exams, and ground reality",
+    "Top trending news and viral public discussions in India today",
     "UP politics, alliances, and pro-public governance",
     "National politics, Parliament debates, and opposition counter-attacks",
-    "Viral social media discussions and political podcast moments"
+    "World news and how global events affect India"
   ],
   "styles": [
     "scroll-stopping 1-line human reaction + 1 short point + 1 sharp question to followers",
     "bold conversational take starting with a relatable truth (e.g., 'सीधी बात ये है...', 'एक सवाल हर कोई पूछ रहा है...')",
-    "short 2-3 paragraph personal opinion connecting today's event to the common person's life"
+    "short 2-3 paragraph personal opinion connecting today's trending topic to the common person's life"
   ]
 }

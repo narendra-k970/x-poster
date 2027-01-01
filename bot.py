@@ -138,8 +138,8 @@ def fetch_todays_news(
     ]
 
     # Expand by weight, but put recently unused categories first so topics rotate naturally
-    fresh_queries = [q for q in queries if q.get("label", q["query"]) not in recent_topics]
-    used_queries = [q for q in queries if q.get("label", q["query"]) in recent_topics]
+    fresh_queries = [q for q in queries if (q.get("label") or q.get("query") or "") not in recent_topics]
+    used_queries = [q for q in queries if (q.get("label") or q.get("query") or "") in recent_topics]
 
     weighted_fresh: list[dict[str, Any]] = []
     for q in fresh_queries:
@@ -155,16 +155,19 @@ def fetch_todays_news(
 
     seen_labels: set[str] = set()
     for q in ordered_queries:
-        label = q.get("label", q["query"])
+        label = q.get("label") or q.get("query") or q.get("rss_url", "News")
         if label in seen_labels:
             continue
         seen_labels.add(label)
 
-        encoded_q = quote_plus(q["query"])
-        hl = q.get("hl", "en-IN")
-        gl = q.get("gl", "IN")
-        ceid = q.get("ceid", "IN:en")
-        rss_url = f"https://news.google.com/rss/search?q={encoded_q}&hl={hl}&gl={gl}&ceid={ceid}"
+        if q.get("rss_url"):
+            rss_url = q["rss_url"]
+        else:
+            encoded_q = quote_plus(q["query"])
+            hl = q.get("hl", "en-IN")
+            gl = q.get("gl", "IN")
+            ceid = q.get("ceid", "IN:en")
+            rss_url = f"https://news.google.com/rss/search?q={encoded_q}&hl={hl}&gl={gl}&ceid={ceid}"
 
         try:
             resp = requests.get(rss_url, timeout=15)
