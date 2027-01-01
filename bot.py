@@ -368,6 +368,7 @@ def generate_tweet(
         "generationConfig": {"temperature": 0.8, "maxOutputTokens": 380},
     }
 
+    last_valid_candidate = ""
     for attempt in range(3):
         resp = requests.post(
             url,
@@ -402,11 +403,21 @@ def generate_tweet(
 
         if 10 <= len(tweet) <= max_chars and tweet not in recent_texts:
             return tweet, topic, headline_title
+        if len(tweet) >= 10 and tweet not in recent_texts:
+            last_valid_candidate = tweet
 
-        # Nudge temperature slightly if output was too long or duplicate
+        # Nudge temperature and ask for shorter output on retry
         payload["generationConfig"]["temperature"] = 0.7 + attempt * 0.1
+        payload["contents"][0]["parts"][0]["text"] = (
+            prompt + f"\nIMPORTANT: Previous draft was {len(tweet)} chars. Make it SHORTER, strictly under {max_chars} chars."
+        )
 
-    raise RuntimeError("Failed to generate a valid <=280 char unique tweet after 3 attempts.")
+    if last_valid_candidate:
+        trimmed = last_valid_candidate[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        if trimmed:
+            return trimmed, topic, headline_title
+
+    raise RuntimeError(f"Failed to generate a valid <={max_chars} char unique tweet after 3 attempts.")
 
 
 def refresh_oauth2_token(client_id: str, client_secret: str, refresh_token: str) -> tuple[str, str]:
