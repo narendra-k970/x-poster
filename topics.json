@@ -75,8 +75,8 @@
       "weight": 2
     },
     {
-      "label": "Rajeev Ranjan Mahaul Kya Hai & Podcasts",
-      "query": "राजीव रंजन माहौल क्या है OR राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब when:2d",
+      "label": "Ground Interviews, Journalists & Political Q&A",
+      "query": "पत्रकार इंटरव्यू सवाल जवाब राजनीति OR अखिलेश यादव इंटरव्यू OR माहौल क्या है यूपी when:2d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
@@ -84,11 +84,11 @@
     },
     {
       "label": "X (Twitter) & Social Media Trends India",
-      "query": "ट्विटर ट्रेंड भारत OR सोशल मीडिया वायरल चर्चा भारत when:1d",
+      "query": "वायरल वीडियो यूपी OR एक्स पर वायरल OR सोशल मीडिया पर ट्रेंड भारत राजनीति when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 2
+      "weight": 3
     }
   ],
   "topics": [

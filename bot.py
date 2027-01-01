@@ -217,6 +217,9 @@ def fetch_todays_news(
             trend_news = (item.findtext(f"{ht_ns}news_item/{ht_ns}news_item_title") or "").strip()
             if trend_news and trend_news not in title:
                 title = f"{title}: {trend_news}"
+            raw_desc = (item.findtext("description") or "").strip()
+            clean_desc = re.sub(r"<[^>]+>", " ", raw_desc)
+            clean_desc = re.sub(r"\s+", " ", clean_desc).strip()[:280]
             pub_date = (item.findtext("pubDate") or "").strip()
             if not title or title in recent_headlines:
                 continue
@@ -224,7 +227,7 @@ def fetch_todays_news(
                 continue
             if is_similar_to_recent(title, recent_keyword_sets):
                 continue
-            fresh_items.append({"label": label, "title": title, "pub_date": pub_date})
+            fresh_items.append({"label": label, "title": title, "summary": clean_desc, "pub_date": pub_date})
 
         if fresh_items:
             return random.choice(fresh_items[:15])
@@ -318,9 +321,11 @@ def generate_tweet(
     headline_title = ""
     if news_item:
         headline_title = news_item["title"]
+        summary_line = f"- Summary: {news_item['summary']}\n" if news_item.get("summary") else ""
         news_block = (
             f"Today's Live News Headline (use this exact context, do not invent fake facts):\n"
             f"- Headline: {headline_title}\n"
+            f"{summary_line}"
             f"- Published: {news_item['pub_date']}\n\n"
         )
 
@@ -338,8 +343,11 @@ def generate_tweet(
         f"{news_block}"
         f"Rules:\n"
         f"- Focus strictly on ONE single topic or angle — NEVER repeat a story already covered in recent posts below.\n"
+        f"- ALWAYS name the REAL leader, party, place, or specific issue from the headline right in the first line. NEVER use vague placeholders like 'नेता जी', 'एक नेता', 'कुछ लोग', or 'इस मामले' — the reader must immediately know WHO and WHAT you are talking about.\n"
+        f"- If the news is an interview, podcast, or journalist show (e.g. a reporter asking a leader or voter a question), write it in a crisp Q&A dialogue format (पत्रकार [नाम]: सवाल... / जवाब: ...) using the actual topic/answer — never write vague filler like 'माहौल PDA वाला लग रहा है'.\n"
+        f"- Give your take real 'धार' (sharpness & clarity): connect the exact fact/statement to a strong, relatable point of view.\n"
         f"- Sound 100% HUMAN: write like a real person typing their genuine reaction on their phone — NEVER use robotic AI Hindi cliches like 'सवाल यह उठता है', 'जनता सब देख रही है', 'आखिरकार लोकतंत्र में', 'यह समय की मांग है'.\n"
-        f"- NEVER write like a news anchor or bulletin summary (do NOT start with 'X में Y को लेकर...'). Start straight with your personal view, sharp observation, or a real question.\n"
+        f"- Do NOT write like a dry news bulletin, but DO keep the specific name and context clear (e.g. instead of 'नेता जी ने सही कहा', write the leader's actual name and what they said).\n"
         f"- NEVER write anything negative, critical, or mocking against Samajwadi Party (SP) or Akhilesh Yadav. If a rival leader criticizes SP, counter it logically from a pro-SP/pro-public angle — never validate the attack.\n"
         f"- NEVER force 'Akhilesh Yadav', 'SP', or 'PDA' into unrelated news (like administration, festivals, or other states).\n"
         f"- STRICT DATE RULE: Today's date is {today_str}. NEVER wish or mention Independence Day, Republic Day, or any festival unless {today_str} actually IS that exact day.\n"
