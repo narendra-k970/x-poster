@@ -365,7 +365,7 @@ def generate_tweet(
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.8, "maxOutputTokens": 380},
+        "generationConfig": {"temperature": 0.8, "maxOutputTokens": 450},
     }
 
     last_valid_candidate = ""
