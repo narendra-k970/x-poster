@@ -1,9 +1,9 @@
 {
-  "language": "Write the ENTIRE tweet in natural everyday Hindi (Devanagari script). Use simple, spoken Hindi words (like चुनाव, मतदाता, पार्टी, गठबंधन, सरकार, विपक्ष, वोट, सीट, पलटवार, माहौल). Do NOT stuff unnecessary English words — only basic acronyms like UP, SP, BJP, PDA, EC, X are okay if natural.",
-  "political_lean": "Keep a subtle, natural, citizen-first perspective. Only mention Akhilesh Yadav, SP, or PDA when the news itself is about them — NEVER force them into unrelated news like law & order, festivals, or other states.",
-  "tone": "sharp, focused, analytical, like an active Indian X user sharing a clear 3-4 line take on ONE single issue",
-  "min_chars": 180,
-  "max_chars": 400,
+  "language": "Write the ENTIRE tweet in natural, conversational everyday Hindi (Devanagari script). Use simple, punchy spoken Hindi words — NOT formal newspaper Hindi and NOT stuffed with English words. Only basic acronyms like UP, SP, BJP, PDA, EC, X are okay.",
+  "political_lean": "Pro-public, pro-youth, and supportive of Samajwadi Party (SP) and Akhilesh Yadav — NEVER criticize, mock, or validate rival attacks against SP/Akhilesh. Only mention SP/Akhilesh/PDA when the news is actually about them; otherwise talk naturally about the real issue.",
+  "tone": "human, punchy, relatable, conversational — like a real person tweeting their honest thought to spark replies, NEVER like a news channel or newspaper summary",
+  "min_chars": 150,
+  "max_chars": 270,
   "max_hashtags": 1,
   "include_links": false,
   "use_live_news": true,
@@ -14,7 +14,7 @@
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 4
+      "weight": 3
     },
     {
       "label": "Akhilesh Yadav & Samajwadi Party",
@@ -26,23 +26,31 @@
     },
     {
       "label": "UP Elections, Alliances & Youth/Farmers",
-      "query": "यूपी चुनाव OR यूपी गठबंधन OR यूपी भर्ती किसान बेरोजगारी when:1d",
+      "query": "यूपी चुनाव OR यूपी गठबंधन OR यूपी भर्ती किसान बेरोजगारी महंगाई when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 3
     },
     {
-      "label": "Other State Elections & Party Switching (Punjab etc.)",
-      "query": "पंजाब राजनीति चुनाव OR किस पार्टी में शामिल OR विधानसभा चुनाव दल बदल when:1d",
+      "label": "UP Local & Governance Issues",
+      "query": "लखनऊ खबर राजनीति OR यूपी बिजली पानी सड़क शिक्षा स्वास्थ्य when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 3
+      "weight": 2
+    },
+    {
+      "label": "Other State Elections & Party Switching",
+      "query": "पंजाब राजनीति चुनाव OR बिहार महाराष्ट्र बंगाल राजनीति दल बदल when:1d",
+      "hl": "hi",
+      "gl": "IN",
+      "ceid": "IN:hi",
+      "weight": 2
     },
     {
       "label": "National Politics, Parliament & Bills",
-      "query": "राष्ट्रीय राजनीति विपक्ष OR संसद बिल वोटिंग OR इंडिया गठबंधन when:1d",
+      "query": "संसद बहस बिल OR लोकसभा विपक्ष सरकार OR सुप्रीम कोर्ट फैसला भारत when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
@@ -50,23 +58,15 @@
     },
     {
       "label": "Rajeev Ranjan Mahaul Kya Hai & Ground Shows",
-      "query": "राजीव रंजन माहौल क्या है OR माहौल क्या है यूपी चुनाव when:2d",
+      "query": "राजीव रंजन माहौल क्या है OR जनता का मूड चुनाव ग्राउंड रिपोर्ट when:2d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
     },
     {
-      "label": "Political Podcasts & Interviews",
-      "query": "राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब OR नेता वायरल इंटरव्यू when:2d",
-      "hl": "hi",
-      "gl": "IN",
-      "ceid": "IN:hi",
-      "weight": 2
-    },
-    {
-      "label": "Jayanti, Punyatithi, Freedom Fighters & Festivals",
-      "query": "जयंती आज OR पुण्यतिथि आज OR स्वतंत्रता सेनानी OR त्योहार शुभकामनाएं भारत when:1d",
+      "label": "Political Podcasts & Viral Interviews",
+      "query": "राजनीतिक पॉडकास्ट इंटरव्यू नेता सवाल जवाब OR वायरल इंटरव्यू भारत when:2d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
@@ -74,39 +74,30 @@
     },
     {
       "label": "X (Twitter) & Social Media Trends India",
-      "query": "ट्विटर ट्रेंड भारत OR सोशल मीडिया वायरल चर्चा भारत राजनीति when:1d",
+      "query": "ट्विटर ट्रेंड भारत OR सोशल मीडिया वायरल चर्चा भारत when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
       "weight": 2
     },
     {
-      "label": "PDA, Reservation & Election Commission",
-      "query": "पीडीए राजनीति आरक्षण OR चुनाव आयोग मतदाता सूची विवाद when:1d",
+      "label": "Economy, Youth Jobs & Common Man Issues",
+      "query": "बेरोजगारी युवा भारत OR महंगाई आम आदमी OR रेलवे परीक्षा भर्ती when:1d",
       "hl": "hi",
       "gl": "IN",
       "ceid": "IN:hi",
-      "weight": 2
-    },
-    {
-      "label": "India & State Politics (English Feeds)",
-      "query": "Uttar Pradesh politics OR Punjab election OR India opposition reply BJP OR Akhilesh Yadav when:1d",
-      "hl": "en-IN",
-      "gl": "IN",
-      "ceid": "IN:en",
       "weight": 2
     }
   ],
   "topics": [
-    "BJP vs SP / opposition counter-attack (palatwar) on today's political statements",
-    "All-India election states (Punjab, UP, etc.): party switching, alliances, and ground mood",
-    "Today's leader Jayanti, Punyatithi, freedom fighter tribute, or Indian festival",
-    "Political podcast/interview Q&A or Rajeev Ranjan's Mahaul Kya Hai ground public reaction",
-    "What is trending on X (Twitter) and social media in India today"
+    "Common man issues: jobs, inflation, youth exams, and ground reality",
+    "UP politics, alliances, and pro-public governance",
+    "National politics, Parliament debates, and opposition counter-attacks",
+    "Viral social media discussions and political podcast moments"
   ],
   "styles": [
-    "3-4 line focused take on ONE single news event, palatwar, or leader statement and what it means on the ground",
-    "3-4 line analysis of ONE party's current stand/vote or party-switching vs its past record",
-    "3-4 line respectful tribute or reflection on today's Jayanti/Punyatithi/festival or viral podcast/ground-show moment"
+    "scroll-stopping 1-line human reaction + 1 short point + 1 sharp question to followers",
+    "bold conversational take starting with a relatable truth (e.g., 'सीधी बात ये है...', 'एक सवाल हर कोई पूछ रहा है...')",
+    "short 2-3 paragraph personal opinion connecting today's event to the common person's life"
   ]
 }

@@ -81,27 +81,80 @@ def clean_tweet_text(text: str, include_links: bool) -> str:
     return cleaned
 
 
+STOPWORDS = {
+    "है", "हैं", "था", "थे", "थी", "का", "की", "के", "में", "से", "को", "पर", "और",
+    "नहीं", "एक", "यह", "वह", "लिए", "साथ", "किया", "कहा", "दिया", "बोले", "आज",
+    "अब", "भी", "तो", "ही", "जो", "इस", "उस", "कर", "रहा", "रही", "रहे", "गया",
+    "गई", "गए", "हो", "होगा", "होगी", "होते", "अपनी", "अपने", "क्यों", "क्या", "कैसे",
+    "जब", "तब", "तक", "बाद", "पहले", "बीच", "खिलाफ", "लेकर", "बयान", "खबर",
+    "the", "and", "for", "with", "from", "that", "this", "says", "said", "amid",
+    "over", "into", "after", "before", "about", "what", "when", "will", "are",
+    "dainik", "bhaskar", "amar", "ujala", "hindustan", "jagran", "outlook",
+    "hindi", "news", "live", "updates", "india", "today", "ndtv", "aaj", "tak",
+    "abp", "zee", "times", "express", "hindu", "ani", "pti",
+}
+
+
+def extract_keywords(text: str) -> set[str]:
+    """Extract meaningful Hindi/English keywords for story-level deduplication."""
+    # Strip trailing " - News Source" from Google News RSS titles
+    core = re.sub(r"\s+-\s+[^-]+$", "", text).lower()
+    tokens = re.findall(r"[\w\u0900-\u097F]{3,}", core)
+    return {t for t in tokens if t not in STOPWORDS}
+
+
+def is_similar_to_recent(headline: str, recent_keyword_sets: list[set[str]]) -> bool:
+    """Return True if headline covers the same story as any recent tweet/headline."""
+    kw = extract_keywords(headline)
+    if not kw:
+        return False
+    for prev_kw in recent_keyword_sets:
+        if not prev_kw:
+            continue
+        overlap = len(kw & prev_kw)
+        if overlap >= 3 or (len(kw) > 0 and overlap / len(kw) >= 0.4):
+            return True
+    return False
+
+
 def fetch_todays_news(
     config: dict[str, Any],
     history: list[dict[str, Any]],
 ) -> dict[str, str] | None:
-    """Fetch a fresh same-day headline from Google News RSS (free, no API key)."""
+    """Fetch a fresh, non-repeating same-day headline from Google News RSS."""
     queries = config.get("news_queries") or []
     if not queries:
         return None
 
-    # Expand by weight so UP-focused queries are picked more often
-    weighted_queries: list[dict[str, Any]] = []
-    for q in queries:
-        weighted_queries.extend([q] * max(1, int(q.get("weight", 1))))
-    random.shuffle(weighted_queries)
-
+    recent_topics = {
+        item.get("topic", "") for item in history[-4:] if item.get("topic")
+    }
     recent_headlines = {
         item.get("headline", "").strip() for item in history[-150:] if item.get("headline")
     }
+    recent_keyword_sets = [
+        extract_keywords(f"{item.get('headline', '')} {item.get('text', '')}")
+        for item in history[-60:]
+    ]
+
+    # Expand by weight, but put recently unused categories first so topics rotate naturally
+    fresh_queries = [q for q in queries if q.get("label", q["query"]) not in recent_topics]
+    used_queries = [q for q in queries if q.get("label", q["query"]) in recent_topics]
+
+    weighted_fresh: list[dict[str, Any]] = []
+    for q in fresh_queries:
+        weighted_fresh.extend([q] * max(1, int(q.get("weight", 1))))
+    random.shuffle(weighted_fresh)
+
+    weighted_used: list[dict[str, Any]] = []
+    for q in used_queries:
+        weighted_used.extend([q] * max(1, int(q.get("weight", 1))))
+    random.shuffle(weighted_used)
+
+    ordered_queries = weighted_fresh + weighted_used
 
     seen_labels: set[str] = set()
-    for q in weighted_queries:
+    for q in ordered_queries:
         label = q.get("label", q["query"])
         if label in seen_labels:
             continue
@@ -126,11 +179,14 @@ def fetch_todays_news(
         for item in items[:30]:
             title = (item.findtext("title") or "").strip()
             pub_date = (item.findtext("pubDate") or "").strip()
-            if title and title not in recent_headlines:
-                fresh_items.append({"label": label, "title": title, "pub_date": pub_date})
+            if not title or title in recent_headlines:
+                continue
+            if is_similar_to_recent(title, recent_keyword_sets):
+                continue
+            fresh_items.append({"label": label, "title": title, "pub_date": pub_date})
 
         if fresh_items:
-            return random.choice(fresh_items[:20])
+            return random.choice(fresh_items[:15])
 
     return None
 
@@ -231,7 +287,7 @@ def generate_tweet(
 
     today_str = datetime.now().strftime("%d %B %Y")
     prompt = (
-        f"Write ONE original X (Twitter) post as a real Indian individual sharing a clear opinion.\n"
+        f"Write ONE original, high-engagement X (Twitter) post as a real Indian citizen/observer — NOT as a news reporter.\n"
         f"Today's Date: {today_str}\n"
         f"Topic: {topic}\n"
         f"Style: {style}\n"
@@ -240,20 +296,20 @@ def generate_tweet(
         f"{lean_block}\n"
         f"{news_block}"
         f"Rules:\n"
-        f"- Focus strictly on ONE single topic or news headline per tweet — NEVER mix multiple unrelated news stories into one tweet.\n"
-        f"- Stick to the ACTUAL details of the news/event (what was actually said, decided, or happened) instead of generic party praise.\n"
-        f"- NEVER force 'Akhilesh Yadav', 'SP', or 'PDA' into tweets where the news is about administration, festivals, or other topics.\n"
-        f"- Even if the news headline is in English, write the entire tweet in natural, easy-to-read Hindi (Devanagari) without stuffing unnecessary English words.\n"
-        f"- Ensure 100% correct Hindi grammar, gender agreement (का/की/के, रहा/रही), and accurate matras — never write broken or awkward machine-translated Hindi.\n"
-        f"- Length: Write a focused 3 to 4 line post between {min_chars} and {max_chars - 20} characters (strictly <= {max_chars} chars).\n"
-        f"- Cover the UP/national political scenario, party politics, votes/bills, or leader statements — compare a party's current stand/vote with its past track record on similar issues where relevant.\n"
-        f"- Do NOT use silly metaphors (no 'daily soap opera', no cricket metaphors in politics).\n"
-        f"- Write for X readability: format as 2 to 3 short paragraphs separated by a blank line (1-2 sentences per paragraph) so it is easy to scan on mobile.\n"
+        f"- Focus strictly on ONE single topic or angle — NEVER repeat a story already covered in recent posts below.\n"
+        f"- NEVER write like a news anchor or bulletin summary (do NOT start with 'X में Y को लेकर...'). Start with a punchy human reaction, bold observation, or direct question that stops scrolling.\n"
+        f"- NEVER write anything negative, critical, or mocking against Samajwadi Party (SP) or Akhilesh Yadav. If a rival leader criticizes SP, counter it logically from a pro-SP/pro-public angle — never validate the attack.\n"
+        f"- NEVER force 'Akhilesh Yadav', 'SP', or 'PDA' into unrelated news (like administration, festivals, or other states).\n"
+        f"- STRICT DATE RULE: Today's date is {today_str}. NEVER wish or mention Independence Day, Republic Day, or any festival unless {today_str} actually IS that exact day.\n"
+        f"- Even if the news headline is in English, write the entire tweet in natural, spoken Hindi (Devanagari) without stuffing unnecessary English words.\n"
+        f"- Ensure 100% correct Hindi grammar, gender agreement (का/की/के, रहा/रही), and accurate matras.\n"
+        f"- Length: Keep it crisp and punchy ({min_chars} to {max_chars - 20} characters, strictly <= {max_chars} chars) — 2 to 3 short spaced paragraphs (blank line between each) so people actually read and engage.\n"
+        f"- When natural, end with a sharp closing thought or short question to invite replies.\n"
         f"- Keep it respectful and safe (no abusive words, hate speech, or fabricated facts).\n"
         f"- No wrapping quotation marks, no 'Here is a tweet:' intro.\n"
         f"- {hashtag_rule}\n"
         f"- {link_rule}\n"
-        f"- Avoid repeating angles or phrasing from these recent posts:\n{recent_block}\n"
+        f"- Avoid repeating topics, stories, or phrasing from these recent posts:\n{recent_block}\n"
     )
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
